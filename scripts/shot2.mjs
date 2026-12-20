@@ -7,7 +7,7 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto("http://localhost:3000/login", { waitUntil: "networkidle2" });
 await page.type('input[type="email"]', "manager@vastra.test");
-await page.type('input[type="password"]', "vastra123");
+await page.type('input[type="password"]', "bsmart123");
 await page.click("button.btn-primary");
 await page.waitForFunction(() => location.pathname === "/pos", { timeout: 15000 });
 await page.goto("http://localhost:3000/reports", { waitUntil: "networkidle2" });

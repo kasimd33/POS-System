@@ -1,6 +1,7 @@
 "use client";
 
 import { inr } from "@/lib/client";
+import { useEffect } from "react";
 import { Modal } from "@/components/motion/primitives";
 import type { OrderDto, SettingsDto } from "@/lib/types";
 
@@ -147,6 +148,20 @@ export function ReceiptModal({
   const waLink = order.customer?.phone
     ? `https://wa.me/91${order.customer.phone}?text=${waText}`
     : null;
+
+  // Counter shortcuts: Enter starts the next order, Esc dismisses.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === "Escape") {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   function print() {
     document.body.classList.add("printing-receipt");

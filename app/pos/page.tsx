@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { Pressable } from "@/components/motion/primitives";
 import { useCart } from "@/lib/cart";
 import { Shell } from "@/components/Shell";
 import { CatalogPane } from "@/components/pos/CatalogPane";
@@ -34,6 +35,9 @@ export default function PosPage() {
   const [toast, setToast] = useState<{ msg: string; ok: boolean; at: number } | null>(null);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
   const [cashierName, setCashierName] = useState<string | null>(null);
+  const [lastScan, setLastScan] = useState<string | null>(null);
+  const [outboxCount, setOutboxCount] = useState(0);
+  const [heldCount, setHeldCount] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     api<{ settings: SettingsDto }>("/api/settings").then((r) => setSettings(r.settings)).catch(() => {});
@@ -50,12 +54,27 @@ export default function PosPage() {
     setTimeout(() => setToast((t) => (t && Date.now() - t.at >= 2200 ? null : t)), 2400);
   }, []);
 
+    const refreshCounters = useCallback(async () => {
+    try {
+      setOutboxCount(await offlineDb.outbox.count());
+    } catch {
+      /* dexie unavailable — counters stay stale */
+    }
+    try {
+      const r = await api<{ orders: unknown[] }>("/api/orders?status=HELD");
+      setHeldCount(r.orders.length);
+    } catch {
+      /* offline — held count stays stale */
+    }
+  }, []);
+
   const syncOutbox = useCallback(async () => {
     const queued = await offlineDb.outbox.toArray();
     for (const entry of queued) {
       try {
         await api("/api/orders", { method: "POST", body: JSON.stringify(entry.payload) });
         await offlineDb.outbox.delete(entry.localRefId);
+        await refreshCounters();
         notify(`Synced offline sale`, true);
       } catch (err) {
         if (navigator.onLine && err instanceof Error && !/fetch|network/i.test(err.message)) {
@@ -65,6 +84,10 @@ export default function PosPage() {
       }
     }
   }, [notify]);
+
+  useEffect(() => {
+    refreshCounters();
+  }, [refreshCounters]);
 
   useEffect(() => {
     const onOnline = () => syncOutbox();
@@ -94,6 +117,7 @@ export default function PosPage() {
         }>(`/api/variants/scan/${encodeURIComponent(code)}`);
         if (!variant.product) return;
         const chargeable = Number(variant.effectivePrice ?? variant.sellingPrice);
+        setLastScan(variant.sku);
         useCart.getState().addVariant({
           id: variant.id,
           sku: variant.sku,
@@ -107,7 +131,7 @@ export default function PosPage() {
               ? settings.gstLowRate
               : settings.gstHighRate),
           productName: variant.product.name,
-        });
+        }, "scan");
         notify(`${variant.product.name} · ${variant.color} ${variant.size}`, true);
       } catch (err) {
         notify(err instanceof Error ? err.message : "Scan failed", false);
@@ -165,11 +189,43 @@ export default function PosPage() {
       </div>
 
       <ShiftBar />
+      <div className="mx-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-hairline bg-white px-4 py-1.5 text-xs text-ink-soft">
+        <span className="flex items-center gap-1.5 font-semibold">
+          <span className="h-2 w-2 rounded-full bg-good" /> Scanner ready
+        </span>
+        {lastScan && (
+          <span>
+            Last scan: <strong className="text-ink">{lastScan}</strong>
+          </span>
+        )}
+        <span className={outboxCount > 0 ? "font-semibold text-[#8a6116]" : ""}>
+          Queued offline: {outboxCount}
+        </span>
+        {outboxCount > 0 && (
+          <Pressable
+            onClick={() => syncOutbox()}
+            whileHover={{ y: 0 }}
+            className="rounded-full bg-warn-soft px-3 py-1 text-[11px] font-bold text-[#8a6116]"
+          >
+            Retry sync
+          </Pressable>
+        )}
+      </div>
       <main className="grid flex-1 grid-cols-[1fr_420px] overflow-hidden" style={{ height: "calc(100dvh - 200px)" }}>
         {settings && <CatalogPane settings={settings} />}
         {settings && (
           <div className="flex flex-col">
-            <CartPane onCheckout={() => setCheckout(true)} onHeld={notify} onOpenHeld={() => setHeldOpen(true)} />
+            <CartPane
+              onCheckout={() => setCheckout(true)}
+              onHeld={(msg, ok) => {
+                notify(msg, ok);
+                refreshCounters();
+              }}
+              onOpenHeld={() => setHeldOpen(true)}
+              heldCount={heldCount}
+              onHeldClosed={() => setHeldCount(0)}
+              shiftOpen={shift !== null}
+            />
           </div>
         )}
       </main>

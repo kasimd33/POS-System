@@ -14,7 +14,7 @@ class PosDatabase extends Dexie {
   outbox!: Table<OutboxOrder, string>;
 
   constructor() {
-    super("vastra-pos");
+    super("bsmart-pos");
     this.version(1).stores({
       outbox: "localRefId, createdAt",
       kv: "key",

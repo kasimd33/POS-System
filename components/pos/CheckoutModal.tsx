@@ -48,7 +48,7 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
       `upi://pay?pa=${encodeURIComponent(settings.upiId)}` +
       `&pn=${encodeURIComponent(settings.storeName)}` +
       `&am=${row.amount.toFixed(2)}&cu=INR` +
-      `&tn=${encodeURIComponent("Vastra POS bill")}`;
+      `&tn=${encodeURIComponent("BSmart POS bill")}`;
     setUpiQr(await QRCode.toDataURL(uri, { margin: 1, width: 220 }));
   }
 
@@ -128,7 +128,7 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
                 onChange={(e) =>
                   setRows((prev) => prev.map((r, j) => (j === i ? { ...r, method: e.target.value as PaymentRow["method"] } : r)))
                 }
-                className="rounded-md border border-hairline px-2 py-1.5 text-sm"
+                className="h-11 rounded-md border border-hairline px-2 py-1.5 text-sm"
               >
                 {METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -139,11 +139,12 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
               <input
                 type="number"
                 min={0}
+                inputMode="decimal"
                 value={row.amount || ""}
                 onChange={(e) =>
                   setRows((prev) => prev.map((r, j) => (j === i ? { ...r, amount: Number(e.target.value) || 0 } : r)))
                 }
-                className="money w-28 rounded-md border border-hairline px-2 py-1.5 text-sm"
+                className="money h-11 w-28 rounded-md border border-hairline px-2 py-1.5 text-sm"
               />
               {row.method === "CARD" && (
                 <input
@@ -156,7 +157,10 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
                 />
               )}
               {row.method === "UPI" && (
-                <button onClick={() => showUpiQr(i)} className="rounded-md bg-canvas px-2 py-1.5 text-xs font-medium">
+                <button
+                  onClick={() => showUpiQr(i)}
+                  className="h-11 rounded-md bg-canvas px-3 text-xs font-semibold text-ink"
+                >
                   Show QR
                 </button>
               )}
@@ -219,15 +223,19 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
         <div className="mt-4 flex gap-2">
-          <button onClick={onClose} className="flex-1 rounded-full bg-canvas py-2.5 text-sm font-medium">
+          <button onClick={onClose} className="h-11 flex-1 rounded-full bg-canvas text-sm font-medium">
             Back
           </button>
           <Pressable
             onClick={complete}
             disabled={!canComplete || busy}
-            className="flex-[2] rounded-full bg-ink py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex-[2] rounded-full bg-ink py-3 text-sm font-semibold text-white disabled:opacity-50"
           >
-            {busy ? "Saving…" : remaining > 0 ? "Add payment to complete" : "Complete sale"}
+            {busy
+              ? "Saving…"
+              : remaining > 0
+                ? `₹${inr(remaining)} remaining in split tender`
+                : "Complete sale"}
           </Pressable>
         </div>
       </div>

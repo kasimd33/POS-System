@@ -77,7 +77,7 @@ export function HeldList({ open, onClose, onResumed }: { open: boolean; onClose:
                 </p>
                 <button
                   onClick={() => resume(h)}
-                  className="mt-2 w-full rounded-full bg-ink py-1.5 text-sm font-medium text-white"
+                  className="mt-2 h-11 w-full rounded-full bg-ink text-sm font-semibold text-white"
                 >
                   Resume
                 </button>

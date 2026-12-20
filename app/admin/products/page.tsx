@@ -121,7 +121,7 @@ function MatrixForm({ onClose, onCreated }: { onClose: () => void; onCreated: ()
   const [form, setForm] = useState({
     name: "",
     category: "",
-    brand: "Vastra",
+    brand: "BSmart",
     styleCode: "",
     hsnCode: "6109",
     baseMrp: "",

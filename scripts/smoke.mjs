@@ -10,29 +10,33 @@ await page.setViewport({ width: 1440, height: 900 });
 page.on("pageerror", (e) => console.log("PAGE ERROR:", e.message));
 
 await page.goto("http://localhost:3000/login", { waitUntil: "networkidle2" });
-await page.type('input[type="email"]', "owner@vastra.test");
-await page.type('input[type="password"]', "vastra123");
+await page.type('input[type="email"]', "owner@bsmart.test");
+await page.type('input[type="password"]', "bsmart123");
 await page.click("button.btn-primary");
 await page.waitForFunction(() => location.pathname === "/pos", { timeout: 15000 });
 await new Promise((r) => setTimeout(r, 3000));
 
 // open the variant picker
+await page.waitForFunction(
+  () => [...document.querySelectorAll("button")].some((c) => c.textContent.includes("Oversized Cotton Tee")),
+  { timeout: 15000 },
+);
 await page.evaluate(() => {
-  const cards = [...document.querySelectorAll("motionbutton, button")];
-  cards.find((c) => c.textContent.includes("Oversized Cotton Tee")).click();
+  [...document.querySelectorAll("button")].find((c) => c.textContent.includes("Oversized Cotton Tee")).click();
 });
 await new Promise((r) => setTimeout(r, 600));
 // pick first enabled size button inside the modal
 await page.evaluate(() => {
   const btn = [...document.querySelectorAll("button")].find(
-    (b) => b.offsetParent !== null && /^\s*[SMLX]{1,2}\s*\d*\s*$/.test(b.textContent) && !b.disabled,
+    (b) => b.offsetParent !== null && (b.getAttribute("title") ?? "").includes("in stock") && !b.disabled,
   );
+  if (!btn) throw new Error("no enabled size button in picker");
   btn.click();
 });
 await new Promise((r) => setTimeout(r, 800));
 const cartText = await page.evaluate(() => document.body.innerText);
 console.log("cart has line:", cartText.includes("GST 5%") || cartText.includes("GST 12%"));
-console.log("checkout visible:", cartText.includes("Checkout ·"));
+console.log("complete-sale visible:", cartText.includes("Complete sale"));
 
 // remove the line again (tests exit animation path)
 await page.evaluate(() => {

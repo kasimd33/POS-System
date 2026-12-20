@@ -148,29 +148,33 @@ function VariantPickerModal({
   }, [product]);
 
   return (
-    <Modal open={open && product !== null} onClose={onClose} widthClass="max-w-2xl">
+    <Modal open={open && product !== null} onClose={onClose} widthClass="max-w-md">
       {product && (
         <>
-        <div className="mb-4 flex items-baseline justify-between">
+        <div className="mb-3 flex items-baseline justify-between">
           <div>
-            <h2 className="text-lg font-bold">{product.name}</h2>
-            <p className="text-sm text-ink-soft">Pick a size and colour to add to the bill</p>
+            <h2 className="text-base font-bold">{product.name}</h2>
+            <p className="text-xs text-ink-soft">One tap adds to the bill</p>
           </div>
           <button onClick={onClose} className="text-ink-soft hover:text-ink">
             ✕
           </button>
         </div>
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto">
+        <div className="max-h-[55vh] space-y-3 overflow-y-auto">
           {[...byColor.entries()].map(([color, variants]) => (
             <div key={color}>
               <p className="mb-1.5 text-sm font-semibold text-ink-soft">{color}</p>
               <div className="flex flex-wrap gap-2">
-                {variants.map((v) => (
+                {variants.map((v) => {
+                  const price = Number(v.effectivePrice ?? v.sellingPrice);
+                  const promo = v.promoName != null;
+                  return (
                   <motion.button
                     key={v.id}
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.94 }}
                     disabled={v.currentStock <= 0}
+                    title={v.currentStock > 0 ? `${v.currentStock} in stock · ${v.sku}` : "Out of stock"}
                     onClick={() => {
                       useCart.getState().addVariant({
                         id: v.id,
@@ -184,13 +188,22 @@ function VariantPickerModal({
                       });
                       onClose();
                     }}
-                    className="min-w-14 rounded-xl border border-hairline bg-white px-3 py-2 text-sm font-semibold hover:border-ink disabled:cursor-not-allowed disabled:border-hairline disabled:text-black/25"
-                    title={v.currentStock > 0 ? `${v.currentStock} in stock · ${v.sku}` : "Out of stock"}
+                    className={`flex h-11 min-w-16 flex-col items-center justify-center rounded-xl border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${
+                      promo ? "border-good/40 bg-[#f4fbf7]" : "border-hairline bg-white"
+                    }`}
                   >
-                    {v.size}
-                    <span className="ml-1 text-[10px] font-medium text-ink-soft">{v.currentStock}</span>
+                    <span className="flex items-center gap-1.5">
+                      {v.size}
+                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${v.currentStock === 0 ? "bg-bad-soft text-bad" : v.currentStock <= v.lowStockThreshold ? "bg-warn-soft text-[#8a6116]" : "pill-good"}`}>
+                        {v.currentStock}
+                      </span>
+                    </span>
+                    <span className={`text-[10px] font-medium ${promo ? "text-good" : "text-ink-soft"}`}>
+                      ₹{price}{promo ? " sale" : ""}
+                    </span>
                   </motion.button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ))}

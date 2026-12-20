@@ -27,6 +27,10 @@ export interface HeldCart {
   customerName?: string;
 }
 
+/** Set when the scanner wedge added a line; that line skips its entry
+ * animation so rapid scanning feels instantaneous. Cleared after render. */
+export const scanFlash = { id: null as string | null };
+
 interface CartState {
   lines: CartLine[];
   phone: string;
@@ -43,7 +47,7 @@ interface CartState {
     mrp: number | string;
     taxRate: number;
     productName: string;
-  }) => void;
+  }, via?: "scan") => void;
   setQty: (variantId: string, qty: number) => void;
   setLineDiscount: (variantId: string, discount: number) => void;
   removeLine: (variantId: string) => void;
@@ -62,8 +66,9 @@ export const useCart = create<CartState>()(
       customerId: null,
       customerCredit: 0,
       cartDiscount: 0,
-      addVariant: (v) =>
+      addVariant: (v, via?: "scan") =>
         set((state) => {
+          scanFlash.id = via === "scan" ? v.id : null;
           const existing = state.lines.find((l) => l.variantId === v.id);
           if (existing) {
             return {
@@ -124,7 +129,7 @@ export const useCart = create<CartState>()(
         }),
     }),
     {
-      name: "vastra-cart",
+      name: "bsmart-cart",
       storage: createJSONStorage(() => {
         // Cart survives page reloads via IndexedDB so a refresh at the
         // counter never loses a half-built bill.

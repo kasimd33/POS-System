@@ -11,9 +11,12 @@ interface Props {
   onCheckout: () => void;
   onHeld: (msg: string, ok: boolean) => void;
   onOpenHeld: () => void;
+  heldCount: number;
+  onHeldClosed: () => void;
+  shiftOpen: boolean;
 }
 
-export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
+export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClosed, shiftOpen }: Props) {
   const { lines, phone, cartDiscount, setQty, setLineDiscount, removeLine, setCustomer, setCartDiscount, clear } =
     useCart();
   const totals = totalsOf(lines, cartDiscount);
@@ -56,6 +59,7 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
       setShowHold(false);
       setHoldNote("");
       onHeld("Cart parked", true);
+      onHeldClosed();
     } catch (err) {
       onHeld(err instanceof Error ? err.message : "Could not park cart", false);
     }
@@ -76,9 +80,14 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
           />
           <Pressable
             onClick={onOpenHeld}
-            className="whitespace-nowrap rounded-xl border border-hairline px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-black/5"
+            className="relative whitespace-nowrap rounded-xl border border-hairline px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-black/5"
           >
             Parked
+            {heldCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-white">
+                {heldCount}
+              </span>
+            )}
           </Pressable>
         </div>
         {customer && (
@@ -119,11 +128,19 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
                     </p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <div className="flex items-center rounded-full border border-hairline">
-                        <button className="px-2.5 py-0.5 text-sm" onClick={() => setQty(l.variantId, l.qty - 1)}>
+                        <button
+                          aria-label="Decrease quantity"
+                          className="flex h-11 w-11 items-center justify-center text-base"
+                          onClick={() => setQty(l.variantId, l.qty - 1)}
+                        >
                           −
                         </button>
                         <span className="money w-7 text-center text-sm font-semibold">{l.qty}</span>
-                        <button className="px-2.5 py-0.5 text-sm" onClick={() => setQty(l.variantId, l.qty + 1)}>
+                        <button
+                          aria-label="Increase quantity"
+                          className="flex h-11 w-11 items-center justify-center text-base"
+                          onClick={() => setQty(l.variantId, l.qty + 1)}
+                        >
                           +
                         </button>
                       </div>
@@ -143,6 +160,11 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
                   <div className="text-right">
                     <p className="money text-sm font-bold">₹{inr(lineNet)}</p>
                     <p className="text-xs text-ink-soft">₹{inr(l.unitPrice)} ea</p>
+                    {l.discount > 0 && (
+                      <span className="pill-good mt-0.5 inline-block px-1.5 py-0.5 text-[10px] font-bold">
+                        −₹{inr(l.discount)}
+                      </span>
+                    )}
                     <button
                       onClick={() => removeLine(l.variantId)}
                       className="mt-1 text-xs font-medium text-bad hover:underline"
@@ -192,9 +214,18 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld }: Props) {
           </div>
 
           <div className="p-3 pt-0">
-            <Pressable onClick={onCheckout} className="btn-primary w-full py-3 text-[15px]">
-              Checkout · ₹{inr(totals.grand)}
+            <Pressable
+              onClick={onCheckout}
+              disabled={!shiftOpen}
+              className="btn-primary w-full py-3 text-[15px] disabled:opacity-50"
+            >
+              Complete sale · ₹{inr(totals.grand)}
             </Pressable>
+            {!shiftOpen && (
+              <p className="mt-1.5 text-center text-xs font-semibold text-[#8a6116]">
+                Shift closed — open the register to bill.
+              </p>
+            )}
           </div>
         </div>
       )}

@@ -38,7 +38,7 @@ const CATALOG: SeedProduct[] = [
   {
     name: "Oversized Cotton Tee",
     category: "T-Shirts",
-    brand: "Vastra",
+    brand: "BSmart",
     styleCode: "OCT",
     hsn: "6109",
     mrp: 999,
@@ -50,7 +50,7 @@ const CATALOG: SeedProduct[] = [
   {
     name: "Straight Fit Kurta",
     category: "Kurtas",
-    brand: "Vastra",
+    brand: "BSmart",
     styleCode: "SKT",
     hsn: "6211",
     mrp: 1499,
@@ -62,7 +62,7 @@ const CATALOG: SeedProduct[] = [
   {
     name: "Slim Fit Stretch Denim",
     category: "Jeans",
-    brand: "Vastra Denim",
+    brand: "BSmart Denim",
     styleCode: "SFD",
     hsn: "6203",
     mrp: 2499,
@@ -74,7 +74,7 @@ const CATALOG: SeedProduct[] = [
   {
     name: "Printed Cotton Shirt",
     category: "Shirts",
-    brand: "Vastra",
+    brand: "BSmart",
     styleCode: "PCS",
     hsn: "6205",
     mrp: 1799,
@@ -86,7 +86,7 @@ const CATALOG: SeedProduct[] = [
   {
     name: "Ribbed Crew Sweater",
     category: "Winterwear",
-    brand: "Vastra",
+    brand: "BSmart",
     styleCode: "RCS",
     hsn: "6110",
     mrp: 2199,
@@ -98,7 +98,7 @@ const CATALOG: SeedProduct[] = [
 ];
 
 async function main() {
-  const pwd = await hashPassword("vastra123");
+  const pwd = await hashPassword("bsmart123");
   const pin = await hashPassword("1234");
   const pinM = await hashPassword("2345");
   const pinA = await hashPassword("9999");
@@ -116,33 +116,33 @@ async function main() {
   });
 
   const admin = await prisma.user.upsert({
-    where: { email: "owner@vastra.test" },
+    where: { email: "owner@bsmart.test" },
     update: {},
     create: {
       name: "Priya Shah",
-      email: "owner@vastra.test",
+      email: "owner@bsmart.test",
       passwordHash: pwd,
       pinHash: pinA,
       role: "ADMIN",
     },
   });
   await prisma.user.upsert({
-    where: { email: "manager@vastra.test" },
+    where: { email: "manager@bsmart.test" },
     update: {},
     create: {
       name: "Rahul Verma",
-      email: "manager@vastra.test",
+      email: "manager@bsmart.test",
       passwordHash: pwd,
       pinHash: pinM,
       role: "MANAGER",
     },
   });
   await prisma.user.upsert({
-    where: { email: "cashier@vastra.test" },
+    where: { email: "cashier@bsmart.test" },
     update: {},
     create: {
       name: "Sneha Patil",
-      email: "cashier@vastra.test",
+      email: "cashier@bsmart.test",
       passwordHash: pwd,
       pinHash: pin,
       role: "CASHIER",

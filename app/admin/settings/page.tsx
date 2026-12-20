@@ -10,7 +10,7 @@ const FIELDS: { key: keyof SettingsDto; label: string; hint?: string; type?: str
   { key: "gstin", label: "GSTIN", hint: "Printed on every receipt" },
   { key: "address", label: "Address" },
   { key: "phone", label: "Store phone" },
-  { key: "upiId", label: "UPI ID (VPA)", hint: "e.g. vastra@okhdfcbank — used to build the payment QR" },
+  { key: "upiId", label: "UPI ID (VPA)", hint: "e.g. bsmart@okhdfcbank — used to build the payment QR" },
   { key: "returnWindowDays", label: "Return window (days)", type: "number" },
   { key: "managerDiscountCap", label: "Manager discount cap (%)", type: "number" },
   { key: "deadStockDays", label: "Dead stock window (days)", type: "number" },

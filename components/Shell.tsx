@@ -33,7 +33,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const links = [
     { href: "/pos", label: "Billing" },
     { href: "/reports", label: "Analytics" },
-    { href: "/exchange", label: "Exchange" },
+    ...(me && me.role !== "CASHIER" ? [{ href: "/exchange", label: "Exchange" }] : []),
     ...(me && me.role !== "CASHIER"
       ? [
           { href: "/admin/inventory", label: "Inventory" },

@@ -1,4 +1,4 @@
-# Vastra POS
+# BSmart POS
 
 Point-of-sale web app for a clothing brand's billing counter. Built for apparel
 retail: Size × Colour variants, garment barcodes, slab-based GST, exchanges with
@@ -31,9 +31,9 @@ npm start          # http://localhost:3000
 
 | Role | Email | Password | PIN |
 | --- | --- | --- | --- |
-| Owner | owner@vastra.test | vastra123 | 9999 |
-| Manager | manager@vastra.test | vastra123 | 2345 |
-| Cashier | cashier@vastra.test | vastra123 | 1234 |
+| Owner | owner@bsmart.test | bsmart123 | 9999 |
+| Manager | manager@bsmart.test | bsmart123 | 2345 |
+| Cashier | cashier@bsmart.test | bsmart123 | 1234 |
 
 ## How the counter works
 

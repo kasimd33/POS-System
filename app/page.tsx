@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { EntryScreen } from "@/components/EntryScreen";
 
 export default function Home() {
   return (
@@ -12,5 +13,6 @@ export default function Home() {
 
 async function Entry(): Promise<React.ReactNode> {
   const session = await getSession();
-  return redirect(session ? "/pos" : "/login");
+  if (!session) return redirect("/login");
+  return <EntryScreen user={{ name: session.name, role: session.role }} />;
 }
