@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon
+
+# generated
+lib/generated
+
+# local agent tooling & neon link
+.agents/
+.claude/
+.cursor/
+.devin/
+.neon/

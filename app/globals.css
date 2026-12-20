@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Laris-style palette: warm light canvas, ink-black primary, green delta accent */
+  --color-canvas: #f4f4f1;
+  --color-ink: #111110;
+  --color-ink-soft: #6b6a65;
+  --color-hairline: #e7e6e1;
+  --color-good: #16a34a;
+  --color-good-soft: #ddf5e7;
+  --color-bad: #dc2626;
+  --color-bad-soft: #fde8e8;
+  --color-warn-soft: #fff4d6;
+  /* single categorical hue for charts (validated slot 1) */
+  --color-chart-line: #2a78d6;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numeric fields should line up in columns; tabular figures where money
+   stacks vertically. Hero numbers keep proportional figures. */
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--color-hairline);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(17 17 16 / 0.04);
+}
+
+.btn-primary {
+  background: var(--color-ink);
+  color: #fff;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #2a2a28;
+}
+
+.pill-good {
+  background: var(--color-good-soft);
+  color: #0d7a35;
+  border-radius: 9999px;
+}
+
+/* ---- Thermal receipt printing --------------------------------------
+   Only #receipt-root survives a print job. Named pages scope each print
+   layout: 80mm roll for receipts, A4 for hang tags — otherwise the
+   receipt's page size would hijack every other print job in the app. */
+@page receipt {
+  size: 80mm auto;
+  margin: 0;
+}
+
+@media print {
+  body.printing-receipt * {
+    visibility: hidden !important;
+  }
+  body.printing-receipt #receipt-root,
+  body.printing-receipt #receipt-root * {
+    visibility: visible !important;
+  }
+  body.printing-receipt #receipt-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+  }
+}
+
+#receipt-root {
+  page: receipt;
+  width: 72mm;
+  font-family: "Courier New", monospace;
+  font-size: 10pt;
+  color: #000;
+  background: #fff;
+  print-color-adjust: exact;
+}
+
+#receipt-root table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#receipt-root th,
+#receipt-root td {
+  text-align: left;
+  padding: 1px 0;
+  vertical-align: top;
+}
+
+#receipt-root .r {
+  text-align: right;
+}
+
+#receipt-root hr {
+  border: none;
+  border-top: 1px dashed #000;
+  margin: 4px 0;
+}
+
+/* ---- Garment hang tags --------------------------------------------- */
+@page tagsheet {
+  size: A4;
+  margin: 10mm;
+}
+
+#tag-sheet {
+  page: tagsheet;
+}
+
+@media print {
+  body.printing-tags * {
+    visibility: hidden !important;
+  }
+  body.printing-tags #tag-sheet,
+  body.printing-tags #tag-sheet * {
+    visibility: visible !important;
+  }
+  body.printing-tags #tag-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
+
+.garment-tag {
+  width: 52mm;
+  height: 30mm;
+  border: 1px solid #000;
+  padding: 2mm 3mm;
+  font-family: Arial, sans-serif;
+  font-size: 8.5pt;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-inside: avoid;
 }
