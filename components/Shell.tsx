@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { ComponentType } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { api } from "@/lib/client";
-import PillNavBase from "./PillNav/PillNav";
-
-// PillNav ships as plain JSX; loosen its inferred prop types for TSX use.
-const PillNav = PillNavBase as unknown as ComponentType<Record<string, unknown>>;
 import { RegisterSW } from "./RegisterSW";
 import { MotionProvider } from "./motion/MotionProvider";
 import { Pressable } from "./motion/primitives";
@@ -63,23 +59,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <RegisterSW />
       <header className="flex items-center gap-2 px-4 pt-3">
-        <div className="flex flex-1 items-center">
-          <PillNav
-            logo="/icon.svg"
-            logoAlt="BSmart POS"
-            logoHref="/pos"
-            items={links}
-            activeHref={pathname}
-            linkComponent={Link}
-            theme="light"
-            size="sm"
-            surface="glass"
-            itemStyle="pill"
-            hoverEffect="fill"
-            indicator="dot"
-            highlightColor="#111110"
-            ariaLabel="Counter navigation"
-          />
+        <div className="flex flex-1 items-center gap-1 overflow-x-auto">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`relative whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                pathname === l.href ? "text-white" : "text-ink-soft hover:bg-black/5"
+              }`}
+            >
+              {pathname === l.href && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-ink"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{l.label}</span>
+            </Link>
+          ))}
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 rounded-full border border-hairline bg-white py-1 pl-1 pr-3">
