@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma migrate deploy && prisma generate && tsx prisma/seed.ts"
+    "db:setup": "prisma migrate deploy && prisma generate && tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@neon/config": "^1.18.1",
