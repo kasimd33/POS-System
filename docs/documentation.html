@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BSmart POS — Project Documentation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .cover {
+    height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    page-break-after: always;
+  }
+  .cover .brand {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: #111110; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; margin-bottom: 28px;
+  }
+  .cover h1 { font-size: 34pt; margin: 0 0 6px; letter-spacing: -1px; }
+  .cover h2 { font-size: 14pt; font-weight: 400; color: #666; margin: 0 0 36px; }
+  .cover .meta { color: #555; font-size: 10pt; border-top: 2px solid #111; padding-top: 14px; width: 60%; }
+  .cover .meta div { margin: 3px 0; }
+
+  h2 {
+    font-size: 17pt; margin: 30px 0 10px; padding-bottom: 5px;
+    border-bottom: 2px solid #111110;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin: 14px 0 4px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f2f2ee; border: 1px solid #e2e2dc;
+    border-radius: 4px; padding: 1px 5px; font-size: 9pt;
+  }
+  pre {
+    background: #16161a; color: #e8e8e2;
+    border-radius: 8px; padding: 12px 14px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt; line-height: 1.5;
+    overflow-wrap: break-word; white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; border: none; color: inherit; padding: 0; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0;
+    font-size: 9.3pt; page-break-inside: avoid;
+  }
+  th {
+    background: #111110; color: #fff; text-align: left;
+    padding: 7px 9px; font-weight: 600;
+  }
+  td { border: 1px solid #ddd; padding: 6px 9px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f7f4; }
+  .tag {
+    display: inline-block; background: #ddf5e7; color: #0d7a35;
+    border-radius: 10px; padding: 0 8px; font-size: 8.5pt; font-weight: 700;
+  }
+  .tag.warn { background: #fff4d6; color: #8a6116; }
+  .tag.bad { background: #fde8e8; color: #b91c1c; }
+  .note {
+    background: #eef4fb; border-left: 4px solid #2a78d6;
+    padding: 10px 14px; border-radius: 6px; margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .pagebreak { page-break-before: always; }
+  .toc-line { display: flex; justify-content: space-between; margin: 4px 0; border-bottom: 1px dotted #ccc; padding-bottom: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="brand">B</div>
+  <h1>BSmart POS</h1>
+  <h2>Clothing Brand Point of Sale — Project Documentation</h2>
+  <div class="meta">
+    <div><strong>Version</strong> 1.0</div>
+    <div><strong>Date</strong> 20 December 2026</div>
+    <div><strong>Stack</strong> Next.js 16 · TypeScript · Tailwind CSS · Prisma 7 · PostgreSQL (Neon)</div>
+    <div><strong>Live</strong> https://bsmart-pos.vercel.app</div>
+    <div><strong>Repository</strong> https://github.com/kasimd33/POS-System</div>
+  </div>
+</div>
+
+<!-- ============ TOC ============ -->
+<h2>Contents</h2>
+<div class="toc-line"><span>1. Project Overview</span></div>
+<div class="toc-line"><span>2. Technology Stack</span></div>
+<div class="toc-line"><span>3. Architecture</span></div>
+<div class="toc-line"><span>4. Getting Started</span></div>
+<div class="toc-line"><span>5. User Roles &amp; Access Control</span></div>
+<div class="toc-line"><span>6. Database Schema</span></div>
+<div class="toc-line"><span>7. API Reference</span></div>
+<div class="toc-line"><span>8. Feature Guide — POS Billing</span></div>
+<div class="toc-line"><span>9. Feature Guide — Exchanges, Returns &amp; Store Credit</span></div>
+<div class="toc-line"><span>10. Feature Guide — Inventory, Ledger &amp; Pricing</span></div>
+<div class="toc-line"><span>11. Feature Guide — Promotions</span></div>
+<div class="toc-line"><span>12. Feature Guide — Analytics Dashboard</span></div>
+<div class="toc-line"><span>13. Feature Guide — Shifts, Offline Mode &amp; Printing</span></div>
+<div class="toc-line"><span>14. Business Rules &amp; Data Integrity</span></div>
+<div class="toc-line"><span>15. Deployment (Vercel + Neon)</span></div>
+<div class="toc-line"><span>16. Testing &amp; Verification</span></div>
+<div class="toc-line"><span>17. Known Limitations &amp; Future Work</span></div>
+
+<!-- ============ 1 ============ -->
+<h2>1. Project Overview</h2>
+<p>BSmart POS is a web-based Point of Sale system built for a clothing-brand retail counter.
+It is designed around the realities of apparel retail: multi-dimensional Size&nbsp;×&nbsp;Colour
+variants, garment-level barcodes, slab-based Indian GST, frequent size exchanges, and
+unreliable counter Wi-Fi.</p>
+<p><strong>Design goals</strong></p>
+<ul>
+  <li><strong>Fast checkout</strong> — USB/Bluetooth barcode scanners bill a garment in a single scan; the two-pane POS screen needs no scrolling during a sale.</li>
+  <li><strong>Audit-safe inventory</strong> — stock is never a mutable counter; every change writes an append-only ledger row inside a database transaction.</li>
+  <li><strong>Locked invoices</strong> — a receipt reflects exactly what was charged, even when catalog prices change afterwards.</li>
+  <li><strong>Zero recurring terminal fees</strong> — self-hosted stack on Vercel + Neon free tiers, native thermal printing, WhatsApp invoices.</li>
+  <li><strong>Offline resilience</strong> — completed sales queue locally when the network drops and replay idempotently afterwards.</li>
+</ul>
+
+<h2>2. Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+  <tr><td>Frontend</td><td>Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion</td><td>Touch-friendly PWA; transform/opacity-only animations tuned for counter terminals</td></tr>
+  <tr><td>Client state</td><td>Zustand + Dexie (IndexedDB)</td><td>Cart survives reloads; offline sales queue locally</td></tr>
+  <tr><td>Backend</td><td>Next.js Route Handlers (Node runtime), Zod validation</td><td>Single deployable; typed request validation; consistent error envelopes</td></tr>
+  <tr><td>Database</td><td>PostgreSQL on Neon</td><td>Serverless Postgres with pooled connections and branching</td></tr>
+  <tr><td>ORM</td><td>Prisma 7 + <code>@prisma/adapter-pg</code></td><td>Driver-adapter architecture; pooled URL at runtime, direct URL for migrations</td></tr>
+  <tr><td>Auth</td><td>Custom session: <code>jose</code> JWT (HS256, httpOnly cookie) + bcrypt</td><td>Email/password for staff, bcrypt 4-digit PINs for fast counter switching</td></tr>
+  <tr><td>Printing / codes</td><td>CSS <code>@page</code> named pages, JsBarcode (Code-128), qrcode (UPI)</td><td>80&nbsp;mm thermal receipts, A4 hang-tag sheets, payment QR — no printer drivers</td></tr>
+  <tr><td>Hosting</td><td>Vercel (production) + GitHub</td><td>Zero-config Next.js deploys</td></tr>
+</table>
+
+<h2>3. Architecture</h2>
+<h3>3.1 Layout</h3>
+<pre>
+app/
+├─ api/                    # REST route handlers (all validated + RBAC)
+│  ├─ auth/{login,logout,me,pin-switch}
+│  ├─ products/ (+ products/matrix)      ├─ variants/scan/[code]
+│  ├─ customers/ (+ lookup)              ├─ orders/ (+ [id], [id]/exchange)
+│  ├─ shifts/{open,close,current}        ├─ inventory/{adjust,bulk-csv,movements,variants/[id]/price}
+│  ├─ promotions/ (+ [id])               ├─ reports/{today,dead-stock}
+│  └─ settings/
+├─ pos/                    # billing screen
+├─ exchange/               # returns &amp; swaps (manager+)
+├─ reports/                # analytics dashboard
+└─ admin/{inventory,products,settings}
+components/
+├─ pos/                    # CatalogPane, CartPane, CheckoutModal, Receipt, ShiftPanel, HeldList
+├─ charts/                 # Sparkline, RevenueChart (inline SVG)
+├─ inventory/              # QuickStockPanel (shared stock/price modifier)
+└─ motion/                 # shared animation primitives
+lib/
+├─ prisma.ts               # PrismaClient singleton (pg adapter, pooled URL)
+├─ auth.ts / hash.ts       # session + bcrypt helpers
+├─ api.ts                  # withRole() RBAC wrapper + error envelope
+├─ gst.ts / money.ts       # integer-paise GST math
+├─ promotions.ts           # active-promo resolution + effective pricing
+├─ cart.ts / offline-db.ts # Zustand store + Dexie outbox
+└─ validators.ts           # Zod schemas for every request body
+prisma/
+├─ schema.prisma           # 10 models
+├─ migrations/             # 6 applied migrations
+└─ seed.ts                 # users, catalog, customers
+</pre>
+
+<h3>3.2 Request flow (sale)</h3>
+<ol>
+  <li>POS client builds a cart locally (Zustand, persisted to IndexedDB).</li>
+  <li><code>POST /api/orders</code> receives item list + payments; a Zod schema validates the body and <code>withRole()</code> checks the session.</li>
+  <li>Server reloads every variant from the database, applies active promotions, recomputes <em>all</em> totals in integer paise (client values are display hints only).</li>
+  <li>One <code>prisma.$transaction</code>: creates order + items + payments, decrements each variant (guarded <code>current_stock ≥ qty</code>), appends <code>SALE</code> ledger rows with the cashier's id.</li>
+  <li>Receipt renders from the stored order; offline queue replays with a client UUID that the server de-duplicates.</li>
+</ol>
+
+<div class="pagebreak"></div>
+
+<!-- ============ 4 ============ -->
+<h2>4. Getting Started</h2>
+<h3>4.1 Prerequisites</h3>
+<ul>
+  <li>Node.js 20+ (developed on 24), npm</li>
+  <li>A PostgreSQL database (Neon recommended) with <code>DATABASE_URL</code> (pooled) and <code>DATABASE_URL_UNPOOLED</code></li>
+</ul>
+<h3>4.2 Environment variables (<code>.env.local</code>)</h3>
+<pre>
+DATABASE_URL="postgresql://…pooler…neon.tech/neondb?sslmode=require"   # app runtime (pooled)
+DATABASE_URL_UNPOOLED="postgresql://…neon.tech/neondb?sslmode=require" # migrations only
+AUTH_SECRET="&lt;random 32-byte base64url string&gt;"
+</pre>
+<div class="note"><strong>Important:</strong> migrations must use the unpooled endpoint — pooled (PgBouncer) connections
+break on session-level statements (<code>prepared statement "s0" already exists</code>). The runtime uses the pooled URL.</div>
+<h3>4.3 Commands</h3>
+<pre>
+npm install
+npm run db:setup     # prisma migrate deploy + generate + seed
+npm run build
+npm start            # http://localhost:3000
+</pre>
+<h3>4.4 Seeded accounts</h3>
+<table>
+  <tr><th>Role</th><th>Email</th><th>Password</th><th>PIN</th><th>Name</th></tr>
+  <tr><td>Owner (ADMIN)</td><td><code>owner@vastra.test</code></td><td><code>vastra123</code></td><td>9999</td><td>Priya Shah</td></tr>
+  <tr><td>Manager</td><td><code>manager@vastra.test</code></td><td><code>vastra123</code></td><td>2345</td><td>Rahul Verma</td></tr>
+  <tr><td>Cashier</td><td><code>cashier@vastra.test</code></td><td><code>vastra123</code></td><td>1234</td><td>Sneha Patil</td></tr>
+</table>
+
+<!-- ============ 5 ============ -->
+<h2>5. User Roles &amp; Access Control</h2>
+<p>RBAC is enforced on <em>every</em> API route through the <code>withRole()</code> wrapper (401 unauthenticated,
+403 wrong role) and reflected in the navigation UI.</p>
+<table>
+  <tr><th>Capability</th><th>Owner</th><th>Manager</th><th>Cashier</th></tr>
+  <tr><td>Billing, holds, payments, receipts</td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td></tr>
+  <tr><td>Returns / exchanges (approve)</td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td><td class="tag bad">no</td></tr>
+  <tr><td>Manual stock adjustments, price edits, bulk CSV, promotions</td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td><td class="tag bad">no</td></tr>
+  <tr><td>Analytics: today's stats, low stock</td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td></tr>
+  <tr><td>Dead-stock report</td><td><span class="tag">yes</span></td><td><span class="tag">yes</span></td><td class="tag bad">no</td></tr>
+  <tr><td>Store settings (GST slabs, UPI, policy)</td><td><span class="tag">yes</span></td><td class="tag bad">no</td><td class="tag bad">no</td></tr>
+  <tr><td>Void invoices / delete history</td><td class="tag warn">not exposed (MVP)</td><td class="tag bad">no</td><td class="tag bad">no</td></tr>
+</table>
+<p>Counter terminals support fast role switching via the 4-digit PIN (bcrypt-hashed, compared in memory
+across the handful of active users — instant switch, no lookup index needed).</p>
+
+<div class="pagebreak"></div>
+
+<!-- ============ 6 ============ -->
+<h2>6. Database Schema</h2>
+<table>
+  <tr><th>Model</th><th>Key columns</th><th>Constraints / notes</th></tr>
+  <tr><td><b>User</b></td><td>id, name, email, passwordHash, pinHash?, role, isActive</td><td>email unique; role = ADMIN | MANAGER | CASHIER</td></tr>
+  <tr><td><b>Product</b></td><td>id, name, category, brand, styleCode, hsnCode, baseMrp, basePrice, taxRateOverride?</td><td>styleCode unique; parent style holds no stock</td></tr>
+  <tr><td><b>ProductVariant</b></td><td>id, productId, sku, barcode, size, color, mrp, sellingPrice, currentStock, lowStockThreshold</td><td>sku + barcode unique; composite unique (productId, size, color)</td></tr>
+  <tr><td><b>Customer</b></td><td>id, name?, phone, storeCreditBalance, loyaltyPoints</td><td>phone unique (10-digit)</td></tr>
+  <tr><td><b>RegisterShift</b></td><td>id, userId, openedAt, closedAt?, openingCash, expectedCash?, actualCash?, variance?</td><td>one OPEN shift per user; cash expectation = float + cash payments</td></tr>
+  <tr><td><b>Order</b></td><td>id, invoiceNumber, shiftId?, customerId?, cashierId, subtotal, discountTotal, taxTotal, grandTotal, status, parentOrderId?, localRefId?, note?</td><td>invoiceNumber unique (INV-YYYY-00001…); localRefId unique (offline idempotency); status = COMPLETED | HELD | RETURNED | EXCHANGED | VOIDED</td></tr>
+  <tr><td><b>OrderItem</b></td><td>id, orderId, variantId, quantity, unitMrp, unitPrice, discountAmount, taxRate, taxAmount, lineTotal, returnedQty</td><td>immutable price snapshot at charge time (cascade-deleted with held orders only)</td></tr>
+  <tr><td><b>Payment</b></td><td>id, orderId, method, amount, referenceId?, status</td><td>method = CASH | UPI | CARD | STORE_CREDIT; many per order (splits)</td></tr>
+  <tr><td><b>StockMovement</b></td><td>id, variantId, changeQty, reason, referenceId?, note?, createdBy?, createdAt</td><td>append-only audit ledger; reason = SALE | RETURN | EXCHANGE | RESTOCK | DAMAGED | THEFT | AUDIT_ADJUSTMENT (+ legacy EXCHANGE_IN/OUT); invariant: Σ changeQty = currentStock</td></tr>
+  <tr><td><b>Promotion</b></td><td>id, name, type (PERCENTAGE | FLAT_AMOUNT), value, category?, startDate, endDate, isActive</td><td>time-windowed; category null = all products</td></tr>
+  <tr><td><b>StoreSettings</b></td><td>single row: storeName, gstin, address, phone, upiId, returnWindowDays, managerDiscountCap, deadStockDays, apparelGstThreshold, gstLowRate, gstHighRate, receiptFooter</td><td>id = "main"</td></tr>
+</table>
+
+<h2>7. API Reference</h2>
+<p>All routes return JSON errors as <code>{ "error": string, "code": string }</code>. Bodies validated with Zod.</p>
+<table>
+  <tr><th>Method &amp; route</th><th>Role</th><th>Purpose</th></tr>
+  <tr><td><code>POST /api/auth/login</code></td><td>public</td><td>Email + password → session cookie</td></tr>
+  <tr><td><code>POST /api/auth/pin-switch</code></td><td>public</td><td>4-digit PIN → session for that staff member</td></tr>
+  <tr><td><code>POST /api/auth/logout</code> · <code>GET /api/auth/me</code></td><td>any</td><td>Clear / read session</td></tr>
+  <tr><td><code>GET /api/products?q=&amp;category=&amp;all=1</code></td><td>any</td><td>Catalog with per-variant <code>effectivePrice</code> (promo applied); <code>all=1</code> (manager+) view includes zero-stock rows</td></tr>
+  <tr><td><code>POST /api/products/matrix</code></td><td>ADMIN</td><td>Create style + Size×Colour variants, auto SKU/barcode</td></tr>
+  <tr><td><code>GET /api/variants/scan/[code]</code></td><td>any</td><td>Exact barcode or SKU lookup for scanners</td></tr>
+  <tr><td><code>GET/POST /api/customers*</code></td><td>any</td><td>Lookup by phone (credit + recent orders); lazy-create at checkout</td></tr>
+  <tr><td><code>GET /api/orders?q=&amp;status=</code></td><td>any</td><td>Invoice/phone search; held-cart listing</td></tr>
+  <tr><td><code>POST /api/orders</code></td><td>any</td><td>Atomic sale (or <code>hold:true</code> park). Recomputes totals server-side; applies promotions; enforces shift-open, payment coverage, stock, store-credit balance; idempotent on <code>localRefId</code></td></tr>
+  <tr><td><code>DELETE /api/orders/[id]</code></td><td>any</td><td>Discard a HELD cart only</td></tr>
+  <tr><td><code>POST /api/orders/[id]/exchange</code></td><td>MANAGER+</td><td>Partial returns and size/colour swaps; window check; store credit for balance owed; EXCHANGE ledger movements</td></tr>
+  <tr><td><code>POST /api/shifts/open|close</code>, <code>GET /api/shifts/current</code></td><td>any</td><td>Register float, counted-cash variance</td></tr>
+  <tr><td><code>POST /api/inventory/adjust</code></td><td>MANAGER+</td><td><code>{variantId, action: ADD|REMOVE|SET, quantity, reason, note, allowNegative}</code> → atomic stock update + ledger row</td></tr>
+  <tr><td><code>PATCH /api/inventory/variants/[id]/price</code></td><td>MANAGER+</td><td>MRP/selling update; <code>applyToAllSizes</code> updates the style; enforces 0 &lt; sell ≤ MRP</td></tr>
+  <tr><td><code>POST /api/inventory/bulk-csv</code></td><td>MANAGER+</td><td>CSV <code>sku, add_stock, mrp, selling_price</code> → per-row validation, RESTOCK movements, summary <code>{updatedCount, skippedSkus, errors}</code></td></tr>
+  <tr><td><code>GET /api/inventory/movements</code></td><td>any</td><td>Paginated ledger; filters variantId, sku, reason, from/to</td></tr>
+  <tr><td><code>GET/POST /api/promotions</code>, <code>PATCH /api/promotions/[id]</code></td><td>GET any / rest MANAGER+</td><td>Time-window promotion CRUD</td></tr>
+  <tr><td><code>GET /api/reports/today</code></td><td>any</td><td>Revenue, bills, items sold, AOV, DoD delta, 7-day IST series, payment mix, top sellers, low stock</td></tr>
+  <tr><td><code>GET /api/reports/dead-stock?days=</code></td><td>MANAGER+</td><td>Unsold variants + locked retail value</td></tr>
+  <tr><td><code>GET/PUT /api/settings</code></td><td>GET any / PUT ADMIN</td><td>Store identity, GST slabs, UPI id, policy knobs</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+
+<!-- ============ 8 ============ -->
+<h2>8. Feature Guide — POS Billing</h2>
+<ul>
+  <li><strong>Barcode scanning</strong> — a global keyboard-wedge listener measures inter-keystroke gaps (&lt;100&nbsp;ms) and fires on Enter; human typing can never trigger a scan. Works at window level regardless of focus.</li>
+  <li><strong>Two-pane layout</strong> — catalog with category pills and Size×Colour picker on the left; live cart with quantity steppers, per-line and bill-level discounts, CGST/SGST breakdown on the right.</li>
+  <li><strong>Split payments</strong> — any mix of Cash (with change-to-return), UPI (dynamic QR from the store's UPI ID), Card (terminal reference), Store Credit (balance-checked). Complete stays disabled until payments ≥ total.</li>
+  <li><strong>Hold / park carts</strong> — a parked cart serialises to the server (status HELD, no stock impact); another cashier can resume or discard it from the drawer.</li>
+  <li><strong>Receipts</strong> — 80&nbsp;mm thermal layout (named <code>@page receipt</code>, monochrome, monospace) with Print button, plus a WhatsApp deep-link (<code>wa.me/91{phone}</code>) with the itemised bill.</li>
+</ul>
+
+<h2>9. Exchanges, Returns &amp; Store Credit</h2>
+<ul>
+  <li>Look up an invoice by number or phone; configurable return window (default 14 days) is enforced server-side.</li>
+  <li>Per-line partial quantities; a line tracks <code>returnedQty</code> so it can never be over-returned.</li>
+  <li>Swaps are priced at <em>today's</em> database price; the customer pays any difference (extra cash) or receives store credit when the balance favours them.</li>
+  <li>One transaction marks the original invoice, moves stock (EXCHANGE in / out), creates the linked order (<code>parentOrderId</code>) and adjusts store credit.</li>
+</ul>
+
+<h2>10. Inventory, Ledger &amp; Pricing</h2>
+<h3>10.1 Products &amp; Matrix (Tab 1)</h3>
+<ul>
+  <li>Style-level matrix generator: sizes × colours → variants with auto SKU (<code>{STYLE}-{COL}-{SIZE}</code>) and unique 13-digit barcodes.</li>
+  <li>Stock badges: red at zero, amber ≤ threshold, green otherwise.</li>
+  <li>Inline price editor (MRP / selling) with "apply to all sizes"; Adjust Stock modal with Add&nbsp;+, Remove&nbsp;−, Set&nbsp;= actions, live new-stock preview, reason dropdown, and an explicit audit override for negative results (note required).</li>
+  <li>CSV template export; bulk upload with a confirmation preview table; invalid rows are reported per-SKU without failing the batch.</li>
+</ul>
+<h3>10.2 Quick Stock In/Out (Tab 2) &amp; dashboard Modify Stock</h3>
+<ul>
+  <li>Scan-or-type panel (shared component): scan → variant card → type <code>+10</code>/<code>-1</code> → Enter → toast.</li>
+  <li>Also embedded as a "✎ Modify stock" modal in the Analytics dashboard for Manager/Owner, including an Alter-price section (MRP/selling, apply-to-all-sizes).</li>
+</ul>
+<h3>10.3 Stock History (Tab 3)</h3>
+<ul>
+  <li>Read-only ledger: timestamp, variant, signed change (green/red), reason badge, note, user; filters (SKU, reason, date range), pagination, CSV export.</li>
+</ul>
+
+<h2>11. Promotions</h2>
+<ul>
+  <li>Time-windowed percentage or flat-amount discounts, optionally scoped to a category.</li>
+  <li>Checkout resolves all active promos and charges the <strong>effective price</strong>; the catalog's <code>sellingPrice</code> is never modified, and GST slabs are evaluated on the effective price.</li>
+  <li>POS cart shows the discounted price live; invoice snapshots remain immutable.</li>
+</ul>
+
+<h2>12. Analytics Dashboard</h2>
+<ul>
+  <li>Black hero card: today's revenue, day-over-day delta badge, 7-day sparkline.</li>
+  <li>KPI tiles: bills, items sold, average bill value.</li>
+  <li>7-day revenue line chart (hover crosshair + tooltip) with a full data table beneath; payment-mix stacked bar with value-labelled legend; top sellers; low-stock reorder table; dead-stock table (30/45/60/90-day selector) with locked retail value.</li>
+  <li>Skeleton shimmer while loading; staggered reveals; <code>prefers-reduced-motion</code> respected.</li>
+</ul>
+
+<h2>13. Shifts, Offline Mode &amp; Printing</h2>
+<ul>
+  <li><strong>Shifts</strong> — billing is locked until a shift opens with a drawer float. Closing computes expected cash (float + cash payments) and the counted variance, stored on the shift.</li>
+  <li><strong>Offline</strong> — if the network drops mid-checkout, the sale is stored in an IndexedDB outbox with a client UUID and printed as an OFFLINE COPY. A sync loop replays on reconnect; the server's unique <code>localRefId</code> makes replays idempotent.</li>
+  <li><strong>Printing</strong> — named <code>@page</code> rules scope layouts: <code>receipt</code> (80&nbsp;mm roll, monochrome) and <code>tagsheet</code> (A4 hang tags with Code-128 barcodes), so no print job hijacks another.</li>
+</ul>
+
+<div class="pagebreak"></div>
+
+<!-- ============ 14 ============ -->
+<h2>14. Business Rules &amp; Data Integrity</h2>
+<ol>
+  <li><strong>Ledger-backed stock</strong> — every stock change (SALE, RETURN, EXCHANGE, RESTOCK, DAMAGED, THEFT, AUDIT_ADJUSTMENT) happens in a <code>prisma.$transaction</code> that updates <code>currentStock</code> and appends a movement row (variant, ±qty, reason, reference, note, user, timestamp). Invariant: Σ changeQty = currentStock (checked by <code>scripts/ledger-check.mjs</code>).</li>
+  <li><strong>Server-authoritative money</strong> — prices, GST rates and totals are recomputed from the database in integer paise at order time; client totals are never trusted.</li>
+  <li><strong>Locked invoices</strong> — <code>order_items</code> snapshots the charged price; later price edits and promotions never rewrite history.</li>
+  <li><strong>GST engine</strong> — prices are GST-inclusive: taxable = net ÷ (1 + rate), tax split evenly into CGST/SGST with the odd paise on SGST. Slab: ≤ ₹1,000 per piece → low rate (5%), above → high rate (12%); configurable, per-product override supported.</li>
+  <li><strong>Promotions</strong> — discount the effective charge only; deepest discount wins when multiple apply; never below zero.</li>
+  <li><strong>Stock guards</strong> — decrements use <code>WHERE current_stock ≥ qty</code>; manual REMOVE below zero requires the explicit audit override and a note.</li>
+  <li><strong>Price rules</strong> — 0 &lt; selling ≤ MRP enforced on single, style-wide, and CSV paths.</li>
+  <li><strong>Idempotency</strong> — offline replays carry a UUID; unique constraint guarantees one order per UUID.</li>
+</ol>
+
+<h2>15. Deployment (Vercel + Neon)</h2>
+<ol>
+  <li>Neon project linked via <code>neon init</code> / <code>neon.ts</code>; <code>neon deploy</code> pulls env into <code>.env.local</code>.</li>
+  <li>Migrations applied with <code>prisma migrate dev</code> (direct URL); seed via <code>npm run db:setup</code>.</li>
+  <li>Vercel project <code>bsmart-pos</code>; environment variables <code>DATABASE_URL</code>, <code>DATABASE_URL_UNPOOLED</code>, <code>AUTH_SECRET</code> set for Production.</li>
+  <li>Deploy with <code>vercel --prod</code> (or connect the GitHub repo for push-to-deploy).</li>
+</ol>
+<div class="note"><strong>Deploy lesson:</strong> when copying .env values into a host, strip shell quoting — a quoted value stored verbatim makes the runtime URL unparseable (observed as <code>Can't reach database server at base</code>).</div>
+<p><strong>Live checks performed after deploy</strong>: owner login 200 · analytics served from pooled Neon · PIN switch 200 · cashier blocked from admin API (403) · barcode scan OK · store name BSmart · all pages 200.</p>
+
+<h2>16. Testing &amp; Verification</h2>
+<ul>
+  <li><strong>Automated gates</strong> — <code>tsc --noEmit</code>, ESLint (0 problems), <code>next build</code> all green.</li>
+  <li><strong>Functional sweeps (live database)</strong> — RBAC matrix per role; sale with cash+UPI split; GST totals verified exact in paise; ledger-vs-stock invariant; partial return → store credit; over-return rejected; swap with top-up payment; shift open/close variance; held-cart lifecycle; offline replay idempotency; CSV batch graceful degradation; promotion end-to-end; negative-stock override.</li>
+  <li><strong>Browser-driven</strong> — headless Edge smoke tests for cart add/remove through the animated paths, and PDF/print layout scoping.</li>
+  <li><strong>Tool scripts</strong> — <code>scripts/ledger-check.mjs</code> (invariant), <code>scripts/smoke.mjs</code>, <code>scripts/shot*.mjs</code> (screenshots).</li>
+</ul>
+
+<h2>17. Known Limitations &amp; Future Work</h2>
+<ul>
+  <li>Invoice voiding is intentionally not exposed in the MVP (schema supports VOIDED status).</li>
+  <li>Razorpay integration is not wired — UPI works via static UPI-ID QR; intent verification is manual.</li>
+  <li>Loyalty points column exists but accrual rules are not implemented.</li>
+  <li>Multi-warehouse / purchase-order flows are out of scope (per PRD non-goals).</li>
+  <li>Vercel deploys are CLI-driven; connect the Git integration for push-to-deploy.</li>
+  <li>Ledger CSV export covers the current page; a full-history export endpoint is a natural next step.</li>
+</ul>
+
+</body>
+</html>
