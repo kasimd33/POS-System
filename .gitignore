@@ -50,3 +50,6 @@ lib/generated
 .cursor/
 .devin/
 .neon/
+
+.vercel
+.env*
