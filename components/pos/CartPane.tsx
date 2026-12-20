@@ -68,16 +68,22 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
   return (
     <section className="card mr-4 mb-4 mt-3 flex h-full flex-col overflow-hidden">
       <div className="border-b border-hairline p-3">
-        <div className="flex gap-2">
-          <input
-            inputMode="numeric"
-            value={phoneInput}
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-wide text-ink-soft">
+              Customer phone
+            </span>
+            <input
+              inputMode="numeric"
+              aria-label="Customer phone"
+              value={phoneInput}
             onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))}
             onBlur={lookupPhone}
             onKeyDown={(e) => e.key === "Enter" && lookupPhone()}
-            placeholder="Customer phone (10 digits)"
-            className="min-w-0 flex-1 rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-ink"
-          />
+              placeholder="10 digits"
+              className="h-11 w-full rounded-xl border border-hairline bg-canvas px-3 text-sm outline-none focus:border-ink"
+            />
+          </label>
           <Pressable
             onClick={onOpenHeld}
             className="relative whitespace-nowrap rounded-xl border border-hairline px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-black/5"
@@ -155,6 +161,14 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
                           className="money w-16 rounded-lg border border-hairline bg-canvas px-1.5 py-0.5 text-xs"
                         />
                       </label>
+                      <button
+                        aria-label={`Remove ${l.productName} ${l.size}`}
+                        onClick={() => removeLine(l.variantId)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-ink-soft hover:bg-bad-soft hover:text-bad"
+                        title="Remove line"
+                      >
+                        🗑
+                      </button>
                     </div>
                   </div>
                   <div className="text-right">
@@ -165,12 +179,6 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
                         −₹{inr(l.discount)}
                       </span>
                     )}
-                    <button
-                      onClick={() => removeLine(l.variantId)}
-                      className="mt-1 text-xs font-medium text-bad hover:underline"
-                    >
-                      Remove
-                    </button>
                   </div>
                 </motion.li>
               );
@@ -182,7 +190,7 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
 
       {lines.length > 0 && (
         <div className="border-t border-hairline">
-          <div className="flex items-center justify-between px-3 py-2 text-sm">
+          <div className="flex items-center justify-between px-3 py-1.5 text-sm">
             <label className="flex items-center gap-1 text-ink-soft">
               Bill discount ₹
               <input
@@ -199,7 +207,7 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
             </button>
           </div>
 
-          <div className="mx-3 mb-2 rounded-xl bg-canvas p-2.5 text-sm">
+          <div className="mx-3 mb-1.5 rounded-xl bg-canvas px-2.5 py-1.5 text-[13px]">
             <Row label="Subtotal" value={`₹${inr(totals.gross)}`} />
             {(totals.lineDiscounts > 0 || cartDiscount > 0) && (
               <Row label="Discounts" value={`− ₹${inr(totals.lineDiscounts + totals.cartShare.reduce((s, v) => s + v, 0))}`} />
@@ -207,13 +215,13 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
             <Row label="Taxable value" value={`₹${inr(totals.taxable)}`} />
             <Row label="CGST" value={`₹${inr(totals.cgst)}`} />
             <Row label="SGST" value={`₹${inr(totals.sgst)}`} />
-            <div className="mt-1.5 flex items-center justify-between border-t border-hairline pt-1.5 text-base font-bold">
+            <div className="mt-1 flex items-center justify-between border-t border-hairline pt-1 text-[15px] font-bold">
               <span>Total</span>
               <span className="money">₹{inr(totals.grand)}</span>
             </div>
           </div>
 
-          <div className="p-3 pt-0">
+          <div className="px-3 pb-3">
             <Pressable
               onClick={onCheckout}
               disabled={!shiftOpen}
@@ -257,7 +265,7 @@ export function CartPane({ onCheckout, onHeld, onOpenHeld, heldCount, onHeldClos
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between text-ink-soft">
+    <div className="flex items-center justify-between py-[1px] text-ink-soft">
       <span>{label}</span>
       <span className="money">{value}</span>
     </div>

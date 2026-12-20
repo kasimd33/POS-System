@@ -79,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 rounded-full border border-hairline bg-white py-1 pl-1 pr-3">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
               {initials}
@@ -89,12 +89,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="ml-1.5 text-xs text-ink-soft">{ROLE_LABEL[me.role]}</span>
             </span>
           </div>
+          <span className="mx-1 h-6 w-px bg-hairline" aria-hidden />
           <Pressable
             onClick={async () => {
               await api("/api/auth/logout", { method: "POST" }).catch(() => {});
               router.push("/login");
             }}
-            className="rounded-full px-3 py-2 text-sm font-medium text-ink-soft hover:bg-black/5"
+            className="rounded-full border border-hairline px-3.5 py-2 text-sm font-semibold text-ink-soft hover:bg-black/5"
           >
             Sign out
           </Pressable>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable } from "@/components/motion/primitives";
+import { Chip } from "@/components/pos/ShiftPanel";
 import { useCart } from "@/lib/cart";
 import { Shell } from "@/components/Shell";
 import { CatalogPane } from "@/components/pos/CatalogPane";
@@ -83,10 +84,12 @@ export default function PosPage() {
         }
       }
     }
-  }, [notify]);
+  }, [notify, refreshCounters]);
 
   useEffect(() => {
-    refreshCounters();
+    // deferred a tick — the setStates inside all follow awaits
+    const t = setTimeout(refreshCounters, 0);
+    return () => clearTimeout(t);
   }, [refreshCounters]);
 
   useEffect(() => {
@@ -152,11 +155,11 @@ export default function PosPage() {
 
   return (
     <Shell>
-      <div className="px-4 pt-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="px-4 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{greeting ? `${greeting}, ${cashierName ?? "counter"}` : "…"}</h1>
-            <p className="text-sm text-ink-soft">
+            <h1 className="text-lg font-bold leading-tight">{greeting ? `${greeting}, ${cashierName ?? "counter"}` : "…"}</h1>
+            <p className="text-xs text-ink-soft">
               {now?.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
               {" · "}
               <span className={online ? "" : "font-semibold text-bad"}>
@@ -165,10 +168,13 @@ export default function PosPage() {
             </p>
           </div>
           {brief && (
-            <div className="flex items-center gap-3 rounded-2xl bg-ink px-4 py-2.5 text-white">
+            <div
+              className="flex items-center gap-3 rounded-2xl px-3.5 py-2 text-white"
+              style={{ background: "linear-gradient(135deg, #26262b 0%, #111110 55%)" }}
+            >
               <div>
-                <p className="text-[11px] font-medium text-white/60">Today&apos;s sales</p>
-                <p className="text-lg font-bold leading-tight">₹{inr(brief.revenue)}</p>
+                <p className="text-[10px] font-medium text-white/60">Today&apos;s sales</p>
+                <p className="text-base font-bold leading-tight">₹{inr(brief.revenue)}</p>
               </div>
               {brief.deltaPct !== null && (
                 <span
@@ -180,38 +186,36 @@ export default function PosPage() {
                   {brief.deltaPct.toFixed(1)}%
                 </span>
               )}
-              <div className="w-24 opacity-90">
-                <Sparkline data={brief.week} stroke="#ffffff" height={34} />
+              <div className="w-20 opacity-90">
+                <Sparkline data={brief.week} stroke="#ffffff" height={30} />
               </div>
             </div>
           )}
         </div>
       </div>
 
-      <ShiftBar />
-      <div className="mx-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-hairline bg-white px-4 py-1.5 text-xs text-ink-soft">
-        <span className="flex items-center gap-1.5 font-semibold">
-          <span className="h-2 w-2 rounded-full bg-good" /> Scanner ready
-        </span>
+      <ShiftBar>
+        <Chip>
+          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-good" />
+          Scanner ready
+        </Chip>
         {lastScan && (
-          <span>
-            Last scan: <strong className="text-ink">{lastScan}</strong>
-          </span>
+          <Chip label="Last scan">{lastScan}</Chip>
         )}
-        <span className={outboxCount > 0 ? "font-semibold text-[#8a6116]" : ""}>
+        <Chip warn={outboxCount > 0}>
           Queued offline: {outboxCount}
-        </span>
+        </Chip>
         {outboxCount > 0 && (
           <Pressable
             onClick={() => syncOutbox()}
             whileHover={{ y: 0 }}
-            className="rounded-full bg-warn-soft px-3 py-1 text-[11px] font-bold text-[#8a6116]"
+            className="h-7 rounded-full bg-warn-soft px-3 text-[11px] font-bold text-[#8a6116]"
           >
             Retry sync
           </Pressable>
         )}
-      </div>
-      <main className="grid flex-1 grid-cols-[1fr_420px] overflow-hidden" style={{ height: "calc(100dvh - 200px)" }}>
+      </ShiftBar>
+      <main className="grid flex-1 grid-cols-[1fr_420px] overflow-hidden" style={{ height: "calc(100dvh - 168px)" }}>
         {settings && <CatalogPane settings={settings} />}
         {settings && (
           <div className="flex flex-col">

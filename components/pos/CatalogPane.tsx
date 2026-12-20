@@ -11,6 +11,33 @@ interface Props {
   settings: SettingsDto;
 }
 
+// Deterministic swatch per colour name; unknown names fall back to a
+// hashed muted tone so every garment still gets a consistent dot.
+const SWATCHES: Record<string, string> = {
+  black: "#16161a", white: "#ffffff", navy: "#1e3a5f", maroon: "#7f1d1d",
+  teal: "#0f766e", ivory: "#f3ecdc", indigo: "#3730a3", olive: "#6b7f3a",
+  sky: "#7dd3fc", charcoal: "#374151", beige: "#d4c5a9", sage: "#9caf88",
+  sand: "#d9c8a9", red: "#b91c1c", grey: "#9ca3af", gray: "#9ca3af",
+};
+function swatchFor(color: string): { bg: string; ring: boolean } {
+  const key = color.trim().toLowerCase();
+  if (SWATCHES[key]) return { bg: SWATCHES[key], ring: key === "white" || key === "ivory" };
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  const hues = [15, 45, 90, 150, 200, 260, 320];
+  return { bg: `hsl(${hues[h % hues.length]} 32% 55%)`, ring: false };
+}
+
+function StockBadge({ stock, threshold }: { stock: number; threshold: number }) {
+  const tone =
+    stock === 0
+      ? "bg-[#fde8e8] text-bad"
+      : stock <= threshold
+        ? "bg-warn-soft text-[#8a6116]"
+        : "bg-canvas text-ink-soft";
+  return <span className={`money rounded-full px-1.5 py-0.5 text-[10px] font-bold ${tone}`}>{stock}</span>;
+}
+
 function taxRateFor(variant: VariantDto, settings: SettingsDto): number {
   const chargeable = Number(variant.effectivePrice ?? variant.sellingPrice);
   return (
@@ -86,7 +113,7 @@ export function CatalogPane({ settings }: Props) {
       </div>
 
       <motion.div
-        className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(160px,1fr))] content-start gap-2 overflow-y-auto pb-4 pr-1"
+        className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(210px,1fr))] content-start gap-2 overflow-y-auto pb-4 pr-1"
         variants={staggerParent}
         initial="hidden"
         animate="show"
@@ -103,11 +130,29 @@ export function CatalogPane({ settings }: Props) {
               onClick={() => setPicker(p)}
               className="card flex flex-col p-3 text-left"
             >
-              <span className="text-sm font-semibold leading-snug">{p.name}</span>
-              <span className="mt-0.5 text-xs text-ink-soft">
+              <span className="flex items-start justify-between gap-2">
+                <span className="text-sm font-semibold leading-snug">{p.name}</span>
+                <StockBadge stock={totalStock} threshold={3} />
+              </span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-soft">
                 {p.styleCode} · ₹{Number(p.basePrice)}
               </span>
-              <span className="mt-auto pt-2 text-xs font-semibold text-ink-soft">{totalStock} in stock</span>
+              <span className="mt-auto flex items-center gap-1.5 pt-2">
+                {[...new Set((p.variants ?? []).map((v) => v.color))].slice(0, 5).map((c) => {
+                  const sw = swatchFor(c);
+                  return (
+                    <span
+                      key={c}
+                      title={c}
+                      className={`inline-block h-3.5 w-3.5 rounded-full ${sw.ring ? "ring-1 ring-hairline" : ""}`}
+                      style={{ background: sw.bg }}
+                    />
+                  );
+                })}
+                {(p.variants ?? []).length > 5 && (
+                  <span className="text-[10px] text-ink-soft">+{(p.variants ?? []).length - 5} colours</span>
+                )}
+              </span>
             </motion.button>
           );
         })}

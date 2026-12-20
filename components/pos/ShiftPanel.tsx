@@ -13,7 +13,7 @@ export interface ShiftInfo {
   cashTotal: number;
 }
 
-export function ShiftBar() {
+export function ShiftBar({ children }: { children?: React.ReactNode }) {
   const [shift, setShift] = useState<ShiftInfo | null>(null);
   const [showOpen, setShowOpen] = useState(false);
   const [showClose, setShowClose] = useState(false);
@@ -65,31 +65,33 @@ export function ShiftBar() {
 
   return (
     <>
-      <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-white px-4 py-2.5 text-sm">
+      <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-hairline bg-white px-3 py-1.5 text-xs">
         {shift ? (
           <>
-            <span className="flex items-center gap-2 text-ink-soft">
-              <span className="h-2 w-2 rounded-full bg-good" />
-              Shift open since{" "}
-              {new Date(shift.openedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · float ₹
-              {inr(shift.openingCash)} · cash in drawer ₹
-              {inr(Number(shift.openingCash) + shift.cashTotal)}
-            </span>
-            <button onClick={() => setShowClose(true)} className="btn-primary px-4 py-1.5 text-sm">
-              Close shift
-            </button>
+            <Chip>
+              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-good" />
+              Shift open · {new Date(shift.openedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+            </Chip>
+            <Chip label="Float">₹{inr(shift.openingCash)}</Chip>
+            <Chip label="Cash drawer">₹{inr(Number(shift.openingCash) + shift.cashTotal)}</Chip>
           </>
         ) : (
-          <>
-            <span className="rounded-full bg-warn-soft px-3 py-1 font-semibold text-[#8a6116]">
-              No open shift — billing is locked until the register is opened
-            </span>
-            <button onClick={() => setShowOpen(true)} className="btn-primary px-4 py-1.5 text-sm">
-              Open shift
-            </button>
-          </>
+          <Chip warn>
+            No open shift — billing locked until the register is opened
+          </Chip>
         )}
+        {children}
+        <span className="flex-1" />
         {result && <span className="text-ink-soft">{result}</span>}
+        {shift ? (
+          <Pressable onClick={() => setShowClose(true)} className="btn-primary h-9 px-4 text-xs">
+            Close shift
+          </Pressable>
+        ) : (
+          <Pressable onClick={() => setShowOpen(true)} className="btn-primary h-9 px-4 text-xs">
+            Open shift
+          </Pressable>
+        )}
       </div>
 
       <Modal open={showOpen} title="Open register" onClose={() => setShowOpen(false)} widthClass="max-w-sm">
@@ -162,5 +164,26 @@ function Modal({
       </div>
       {children}
     </SharedModal>
+  );
+}
+
+export function Chip({
+  children,
+  label,
+  warn,
+}: {
+  children: React.ReactNode;
+  label?: string;
+  warn?: boolean;
+}) {
+  return (
+    <span
+      className={`flex h-7 items-center gap-1 rounded-full px-2.5 font-semibold ${
+        warn ? "bg-warn-soft text-[#8a6116]" : "bg-canvas text-ink-soft"
+      }`}
+    >
+      {label && <span className="font-medium">{label}</span>}
+      <span className="money text-ink">{children}</span>
+    </span>
   );
 }
