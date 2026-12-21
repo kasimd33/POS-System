@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, type TargetAndTransition } from "framer-motion";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 /**
@@ -55,12 +56,25 @@ export function Modal({
   onClose,
   children,
   widthClass = "max-w-md",
+  showClose = true,
 }: {
   open: boolean;
   onClose: () => void;
   children: ReactNode;
   widthClass?: string;
+  /** Set false when the modal body already renders its own close control. */
+  showClose?: boolean;
 }) {
+  // Every modal closes on Escape — a standard counter habit.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -73,13 +87,22 @@ export function Modal({
           onClick={onClose}
         >
           <motion.div
-            className={`card w-full ${widthClass} p-6 shadow-2xl`}
+            className={`relative card w-full ${widthClass} p-6 shadow-2xl`}
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.28, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
           >
+            {showClose && (
+              <button
+                aria-label="Close"
+                onClick={onClose}
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-ink-soft hover:bg-canvas hover:text-ink"
+              >
+                ✕
+              </button>
+            )}
             {children}
           </motion.div>
         </motion.div>

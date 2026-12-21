@@ -193,7 +193,7 @@ function VariantPickerModal({
   }, [product]);
 
   return (
-    <Modal open={open && product !== null} onClose={onClose} widthClass="max-w-md">
+    <Modal open={open && product !== null} onClose={onClose} widthClass="max-w-md" showClose={false}>
       {product && (
         <>
         <div className="mb-3 flex items-baseline justify-between">

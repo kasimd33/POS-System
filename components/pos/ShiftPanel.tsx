@@ -155,7 +155,7 @@ function Modal({
   widthClass?: string;
 }) {
   return (
-    <SharedModal open={open} onClose={onClose} widthClass={widthClass}>
+    <SharedModal open={open} onClose={onClose} widthClass={widthClass} showClose={false}>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-lg font-bold">{title}</h3>
         <button onClick={onClose} className="text-ink-soft hover:text-ink">

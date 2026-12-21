@@ -170,7 +170,7 @@ export function ReceiptModal({
   }
 
   return (
-    <Modal open onClose={onClose} widthClass="max-w-md">
+    <Modal open onClose={onClose} widthClass="max-w-md" showClose={false}>
       <div>
         <div className="text-center">
           <div className="text-3xl">{offline ? "⏳" : "✅"}</div>

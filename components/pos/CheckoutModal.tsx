@@ -104,7 +104,7 @@ export function CheckoutModal({ settings, customerCredit, onClose, onCompleted, 
   const upiRows = useMemo(() => rows.map((r, i) => ({ r, i })).filter((x) => x.r.method === "UPI"), [rows]);
 
   return (
-    <Modal open={open} onClose={onClose} widthClass="max-w-lg">
+    <Modal open={open} onClose={onClose} widthClass="max-w-lg" showClose={false}>
       <div>
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Take payment</h2>
