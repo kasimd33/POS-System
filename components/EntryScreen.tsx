@@ -8,12 +8,13 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Modal, Pressable, EASE } from "@/components/motion/primitives";
 
 const ROLE_LABEL: Record<string, string> = {
-  ADMIN: "Owner",
+  ADMIN: "Admin",
   MANAGER: "Manager",
-  CASHIER: "Cashier",
+  CASHIER: "Staff",
 };
 
-export function EntryScreen({ user }: { user: { name: string; role: string } }) {
+export function EntryScreen({ user }: { user: { role: string } }) {
+  const displayName = ROLE_LABEL[user.role] ?? user.role;
   const router = useRouter();
   const [shiftOpen, setShiftOpen] = useState<boolean | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
@@ -62,10 +63,9 @@ export function EntryScreen({ user }: { user: { name: string; role: string } }) 
           {/* telemetry pill: who is on the counter and whether the drawer is open */}
           <div className="mx-auto mt-5 flex w-fit flex-wrap items-center justify-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-2 pr-4 text-sm">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
-              {user.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+              {displayName.slice(0, 2).toUpperCase()}
             </span>
-            <span className="font-semibold">{user.name}</span>
-            <span className="text-xs text-ink-soft">{ROLE_LABEL[user.role] ?? user.role}</span>
+            <span className="font-semibold">{displayName}</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                 shiftOpen === null

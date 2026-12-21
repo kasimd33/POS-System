@@ -119,7 +119,7 @@ async function main() {
     where: { email: "owner@bsmart.test" },
     update: {},
     create: {
-      name: "Priya Shah",
+      name: "Admin",
       email: "owner@bsmart.test",
       passwordHash: pwd,
       pinHash: pinA,
@@ -130,7 +130,7 @@ async function main() {
     where: { email: "manager@bsmart.test" },
     update: {},
     create: {
-      name: "Rahul Verma",
+      name: "Manager",
       email: "manager@bsmart.test",
       passwordHash: pwd,
       pinHash: pinM,
@@ -141,7 +141,7 @@ async function main() {
     where: { email: "cashier@bsmart.test" },
     update: {},
     create: {
-      name: "Sneha Patil",
+      name: "Staff",
       email: "cashier@bsmart.test",
       passwordHash: pwd,
       pinHash: pin,

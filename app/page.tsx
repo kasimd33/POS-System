@@ -14,5 +14,5 @@ export default function Home() {
 async function Entry(): Promise<React.ReactNode> {
   const session = await getSession();
   if (!session) return redirect("/login");
-  return <EntryScreen user={{ name: session.name, role: session.role }} />;
+  return <EntryScreen user={{ role: session.role }} />;
 }

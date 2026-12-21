@@ -8,18 +8,14 @@ const p = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL_UNPOOLED }),
 });
 
-const pwd = await hashPassword("bsmart123");
 const staff = [
-  { email: "owner@bsmart.test", old: "owner@vastra.test", name: "Priya Shah" },
-  { email: "manager@bsmart.test", old: "manager@vastra.test", name: "Rahul Verma" },
-  { email: "cashier@bsmart.test", old: "cashier@vastra.test", name: "Sneha Patil" },
+  { email: "owner@bsmart.test", name: "Admin" },
+  { email: "manager@bsmart.test", name: "Manager" },
+  { email: "cashier@bsmart.test", name: "Staff" },
 ];
 for (const s of staff) {
-  await p.user.update({
-    where: { email: s.old },
-    data: { email: s.email, passwordHash: pwd },
-  });
-  console.log(`user → ${s.email}`);
+  await p.user.update({ where: { email: s.email }, data: { name: s.name } });
+  console.log(`user ${s.email} → ${s.name}`);
 }
 const brands = await p.product.updateMany({
   where: { brand: { contains: "Vastra" } },

@@ -44,7 +44,11 @@ export default function PosPage() {
     api<{ settings: SettingsDto }>("/api/settings").then((r) => setSettings(r.settings)).catch(() => {});
     api<{ shift: ShiftInfo | null }>("/api/shifts/current").then((r) => setShift(r.shift)).catch(() => {});
     api<TodayBrief>("/api/reports/today").then(setBrief).catch(() => {});
-    api<{ name: string }>("/api/auth/me").then((m) => setCashierName(m.name)).catch(() => {});
+    api<{ role: string }>("/api/auth/me")
+      .then((m) =>
+        setCashierName(m.role === "ADMIN" ? "Admin" : m.role === "MANAGER" ? "Manager" : "Staff"),
+      )
+      .catch(() => {});
     // Clock is client-only: a server-rendered time would mismatch hydration.
     const t = setTimeout(() => setNow(new Date()), 0);
     return () => clearTimeout(t);

@@ -12,13 +12,15 @@ import { Pressable } from "./motion/primitives";
 export interface Me {
   uid: string;
   name: string;
+  email: string;
   role: "ADMIN" | "MANAGER" | "CASHIER";
 }
 
+// Display names are role-based by design — never personal names.
 const ROLE_LABEL: Record<string, string> = {
-  ADMIN: "Owner",
+  ADMIN: "Admin",
   MANAGER: "Manager",
-  CASHIER: "Cashier",
+  CASHIER: "Staff",
 };
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -47,12 +49,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return <div className="flex min-h-dvh items-center justify-center text-ink-soft">Loading…</div>;
   }
 
-  const initials = me.name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const displayName = ROLE_LABEL[me.role] ?? me.name;
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <MotionProvider>
@@ -84,9 +82,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
               {initials}
             </span>
-            <span className="text-sm">
-              <span className="font-semibold">{me.name.split(" ")[0]}</span>
-              <span className="ml-1.5 text-xs text-ink-soft">{ROLE_LABEL[me.role]}</span>
+            <span className="text-sm font-semibold" title={`Signed in as ${me.email}`}>
+              {displayName}
             </span>
           </div>
           <span className="mx-1 h-6 w-px bg-hairline" aria-hidden />
